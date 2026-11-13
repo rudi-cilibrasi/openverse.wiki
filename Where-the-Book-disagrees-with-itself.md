@@ -37,23 +37,29 @@ openverse's rule is to follow the Book of Verse. This page lists the places foun
 - **Tests:** `Tests/Overloading.versetest:41–43` allow a function to share a name with one in an enclosing scope when no call fits both.
 - **openverse today (PR #601):** follows the tests, using the same distinctness test as for overloads in one scope.
 
+### 6. The value of `X?` on a `logic`
+
+- **Prose** (ch. 8, on the query operator): `?` on a value that is `true` "succeeds with that value", so `true?` is `true`.
+- **Tests:** `Tests/Operators/BoolQuery.versetest` 3 and 4 (and `LogicalAnd.versetest:29`, `Precedence.versetest:121`) make the value of `true?` the empty value, the same value as `false` and `()`.
+- **openverse today:** follows the prose; `true?` is `true`. Four test cases differ.
+
 ## Tests split by virtual machine
 
 The Book's tests tag some cases `bp_vm_only` (the Blueprint VM) or `verse_vm_only` (VerseVM). Where the two expect different outcomes for the same program, there is no single Book answer.
 
-### 6. Joining function values of different named-parameter types
+### 7. Joining function values of different named-parameter types
 
 - **Tests:** `DefaultNamed.versetest`, around lines 627–685 and 739–771. Joining two branches whose function types have different named parameters, at an expected type such as `type{_():int}`, is an error under `bp_vm_only` and valid under `verse_vm_only`.
 - **openverse today:** accepts it, as the VerseVM tests do (PR #588).
 
-### 7. Integer range
+### 8. Integer range
 
 - **Tests:** 26 cases, all `verse_vm_only`, expect unbounded integers (`Operators/BinaryAddInt`, `BinarySubInt`, `BinaryMulInt`, `BinaryDivInt`, `Negate`, `Intrinsics/Abs`, `WhereConstrainedInts`). The Blueprint VM's integers are 64-bit, with a runtime error on overflow.
 - **openverse today:** 64-bit with a runtime error on overflow, the Blueprint VM's behaviour. The same split decides most of the 62 VerseVM-only bitwise-function cases.
 
 ## Documented as a limitation or a known bug
 
-### 8. A tuple parameter whose elements are all named
+### 9. A tuple parameter whose elements are all named
 
 - **Prose** (ch. 6, "Tuple as Arguments", `06_functions.md:423`): a group with only named, defaulted parameters must still be passed as `()`; "This is a known limitation in the current implementation."
 - **Tests:** `NestedNamedTupleParameters.versetest:157` and `:166` record the same behaviour as bugs, JIRA SOL-6937 and SOL-6939.
