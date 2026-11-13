@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main `ce5e444` (PR #603). Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #604. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -128,6 +128,18 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose** (`01_expressions.md:753`): `set Total += 1  # Equivalent to: set Total = Total + 1`, which, taken literally for a right side with an effect, reads `Total` first.
 - **Tests:** `ArrayAppend.versetest` 140 and 183 run `e` first and see what it wrote; `:12` (`verse_vm_only`) and its native twin `:23-27` ("TODO (SOL-9022): This doesn't produce the same result as the non-native array. Either it should or we should runtime error") show VerseVM writing through a reference taken before `e`.
 - **openverse now:** the tests' (`e`, then the old value read); `:12` still differs.
+
+### Access on an override
+
+- **Prose** (ch. 12, lines 384–386): overriding members "can maintain or narrow that access"; lines 398–399 show an override commented "# Now internal to this module".
+- **Tests:** `Attributes/AccessLevelInheritance.versetest` 229–244 refuse narrowing, error 3650 ("Can't narrow scope"); `:524` refuses restating the same level; `:159–179` keep the inherited access.
+- **openverse today (PR #604):** follows the tests. An override writes no access specifier and has the access of what it overrides.
+
+### `<private>` on a struct's field
+
+- **Prose** (ch. 12, line 14): `<private>` is "Local to class/struct".
+- **Tests and other prose:** `Versions/v1/v1-PublicStructFields.versetest:5` refuses it, error 3594; ch. 9 (line 29) says "All struct fields are public".
+- **openverse today (PR #604):** follows the tests. Only `<public>` may be written on a struct's field.
 
 ## Looked like disagreements, but are not
 
