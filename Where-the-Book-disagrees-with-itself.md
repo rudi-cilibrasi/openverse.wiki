@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #606. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #607. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -152,6 +152,30 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose** (ch. 7, `07_control.md:529–530`): "The `break` statement must appear in a code block, not as part of a complex expression."
 - **Tests:** `Tests/SemicolonsVsCommas.versetest:97`: `assert{loop{1, @ignore_unreachable break}}` puts a `break` inside a tuple and expects it to run.
 - **openverse today (PR #606):** a `,` in a block makes a tuple, as the tests have it; this case needs attributes to be parsed first.
+
+### `at`
+
+- **Test comment** (`Tests/SemicolonsVsCommas.versetest:52`): "The 'at' reserved word seems to be meant to be a counter-part to 'of', but the parser doesn't accept this." The `at` assertions under it are commented out.
+- **Tests:** `Tests/Operators/At.versetest` 6–8: `R := SomeFuncThatTakesInt at {42}`, asserted valid.
+- **openverse today (PR #607):** `F at X` is `F[X]`, as `F of X` is `F(X)`; `of` and `at` are reserved.
+
+### Casting through a type value
+
+- **Prose** (ch. 11, `11_types.md:1636–1641`): `castable_subtype` "is required when you want to use types as first-class values … and then use those type values to perform casts".
+- **Tests:** `Tests/Cast.versetest` 90–100 cast through `t := if (true?) then class2 else classB`, "# t has the type subtype(base)", where `base` is not castable, and expect `t[X]` to work.
+- **openverse today (PR #607):** follows the tests; `T[X]` works through any `subtype(c)` value.
+
+### `@experimental`
+
+- **Prose** (ch. 12, `12_access.md:671–672`): "Experimental features can only be used when the `AllowExperimental` package flag is enabled", which reads as an error.
+- **Tests:** `Tests/Attributes/experimental.versetest:5` expects code 2304, in the compiler's warning range.
+- **openverse today (PR #607):** has no packages and reads the flag as set; `@experimental` is metadata.
+
+### Negative zero
+
+- **Prose** (ch. 11, `11_types.md:691–694`): "When any expression evaluates to Zero, the sign is discarded".
+- **API reference:** `prefix'-'`: "negating zero genuinely produces -0.0"; `ToString` of a float prints such a value as `-0.000000`.
+- **openverse today:** follows ch. 11; it has no negative zero.
 
 ## Looked like disagreements, but are not
 
