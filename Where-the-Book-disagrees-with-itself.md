@@ -177,6 +177,13 @@ These ten were found when every documented reading of openverse was checked agai
 - **API reference:** `prefix'-'`: "negating zero genuinely produces -0.0"; `ToString` of a float prints such a value as `-0.000000`.
 - **openverse today:** follows ch. 11; it has no negative zero.
 
+### What `Err` takes
+
+- **Prose** (ch. 8, `08_failure.md:824`): "The `Err()` function explicitly triggers a runtime error with an optional message".
+- **API reference:** `Err<public><native>(Message:string)<computes><predicts>:false`, a required message.
+- **Tests:** write both `Err()` (133 times) and `Err("…")`.
+- **openverse:** `Err` takes nothing, or one string.
+
 ## Looked like disagreements, but are not
 
 - **Comments inside strings.** A test file is named `Versions/v2/v2-CommentsAreIncludedInStringContents.versetest`, but its assertion, like `Literals/String.versetest:234` and the prose (ch. 1, `01_*.md:250`: "The compiler removes comments from strings"), says comments are removed. openverse removes them (PR #595).
