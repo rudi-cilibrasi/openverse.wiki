@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #601. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main `ce5e444` (PR #603). Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -64,6 +64,70 @@ The Book's tests tag some cases `bp_vm_only` (the Blueprint VM) or `verse_vm_onl
 - **Prose** (ch. 6, "Tuple as Arguments", `06_functions.md:423`): a group with only named, defaulted parameters must still be passed as `()`; "This is a known limitation in the current implementation."
 - **Tests:** `NestedNamedTupleParameters.versetest:157` and `:166` record the same behaviour as bugs, JIRA SOL-6937 and SOL-6939.
 - **openverse today:** named parameters inside a tuple parameter are not implemented (refused with a message), so the question of whether to reproduce the limitation has not yet been met. A design is in `docs/research/tuple-parameters.md`.
+
+## More, from the audit of openverse's readings
+
+These ten were found when every documented reading of openverse was checked against the Book (`docs/research/readings-audit.md` in the repository, PR #603, which has the full audit). The quotations are the audit's.
+
+### Comparison chains with `<>`
+
+- **Prose** (ch. 1, `01_expressions.md:890-891`): "comparison operators return their left operand when the comparison succeeds, and comparison chains have special syntax that checks all adjacent pairs"; `:905-907`: "Verse does **not** evaluate the comparison chain `A <= B <= C` as `(A <= B) <= C`. Instead, it is special syntax that checks both `A <= B` **and** `B <= C`". The precedence table (`04_operators.md:50`) says the relational operators are right-associative, and `:40` that operators of one precedence "evaluate left to right".
+- **Tests:** `Operators/Associativity.versetest:6-9`: "Test that `<>` is left associative", `assert{not 1 <> 2 <> 1}`, which a chain (`1 <> 2` and `2 <> 1`) fails. For `<`, `<=`, `>` and `>=` (`:11-33`) the tests and the chain agree.
+- **openverse today:** a chain for every comparison, so `Associativity.versetest:9` differs. A reading that satisfies both: chains for `<`, `<=`, `>`, `>=` ("range checking", `01_expressions.md:868-869`), `<>` and `=` left-associative.
+
+### `ToString` of a float
+
+- **Prose** (ch. 2, `02_primitives.md:853-858`): `Score := 98.5` … `# Both produce: "Age: 25, Score: 98.5"`.
+- **API and tests:** the API's `ToString(Val:float)`: "Fixed point with exactly six digits after the decimal point, always"; `Intrinsics/FloatToString.versetest:18`: `"1.000000"`, `:22`: `"1234567890123456.000000"`.
+- **openverse today:** the shortest round-trip decimal (`98.5`), the prose's. The change is designed above (C runtime and Core).
+
+### `?` on other values
+
+- **Prose** (ch. 8, `08_failure.md:57`): "The query operator `?` turns any value into a failable expression. When applied to `false`, it always fails. When applied to any other value, it succeeds with that value." Against ch. 4 (`04_operators.md:384`, "checks if a `logic` value is `true`") and the API (`?` of `?t` and of `logic` only).
+- **Tests:** `Option.versetest:113` ("unboxing non-options is an error"), `Array.versetest:112`, `Map.versetest:344` refuse `?` of an int, an array and a map (3509).
+- **openverse today:** `logic` and `?t` only, as the tests.
+
+### `X = Y`'s value
+
+- **Prose:** ch. 4 (`04_operators.md:58`): "`A = B` tests equality and returns a logic value"; ch. 1 (`01_expressions.md:890`) and ch. 8 (`08_failure.md:251-252`): the left operand.
+- **Tests:** `Operators/CompareTypeChecking.versetest:8` (`return(a = b)` in a function of `int`), `CompareMap.versetest:19` ("success returns LHS").
+- **openverse today:** the left operand.
+
+### The extent of a `<#>` comment
+
+- **Prose** (`00_overview.md:433`): "Indented comments begin with a `<#>` on its own line; everything indented by four spaces on subsequent lines becomes part of the comment".
+- **Tests:** comments indented 3 spaces (`InterfaceWithFields.versetest:5`), 2 and 4 (`SoftwareTransactionalMemory.versetest:2`), `<#>` after code (`Roundtrip/Comments.versetest:309-334`).
+- **openverse today:** the tests' (every deeper line, any amount; after code too).
+
+### `Sleep(0.0)`
+
+- **Prose:** `14_concurrency.md:1210`: "`Sleep(0.0)      # One frame, the smallest possible delay`"; `:1227-1228`: "Unlike `Sleep(0.0)` which yields control and may resume in the same tick if no other work is pending"; the API (line 3939): "0.0 resumes on the next update and, crucially, does yield".
+- **Tested example** (`14_concurrency.md:385-406`, a `<!--versetest-->` block): in a `race`, an arm `Sleep(0.0); 2` "Completes at once, and wins", and a later arm never begins.
+- **openverse today:** always yields to the next tick (#156), so the example's race differs. Designed above.
+
+### How many awaiters one `Signal` wakes
+
+- **Prose** (ch. 14): `14_concurrency.md:1451-1452`: "Each signal delivers one value to each awaiting task"; `:1486-1488`: "If multiple tasks await the same event, each `Signal()` wakes exactly one awaiter—signals and awaits pair up one-to-one."
+- **API** (line 4346): waiting tasks are "resumed first, in the order they suspended".
+- **openverse today:** every waiter is woken (the first reading).
+
+### `Signal` in a failure context
+
+- **API** (agent_group, line 1070): "subscribable_event_intrnl.Signal has the no_rollback effect, which a `<transacts>` function cannot call"; line 1067: event delivery "is not un-run if the surrounding transaction later rolls back".
+- **Tests:** `Event.versetest` 83 and 117 call `Signal` inside `<decides>` functions and expect success.
+- **openverse today:** allowed and rolled back by default, as the tests; `--signal-no-rollback` gives the API's.
+
+### `break` in a `for` body
+
+- **Prose** (`07_control.md:764`): "The `break` statement cannot exit `for` loops early."
+- **Tests:** `Bugs/SOL-4199-BreakFromIf.versetest:38-48`: "`break` in a `for` body is allowed and breaks the surrounding `loop`", which leaves the `for` too.
+- **openverse today:** refuses a `break` in a `for` body ("break is only allowed inside loop (not for)").
+
+### `set X op= e`
+
+- **Prose** (`01_expressions.md:753`): `set Total += 1  # Equivalent to: set Total = Total + 1`, which, taken literally for a right side with an effect, reads `Total` first.
+- **Tests:** `ArrayAppend.versetest` 140 and 183 run `e` first and see what it wrote; `:12` (`verse_vm_only`) and its native twin `:23-27` ("TODO (SOL-9022): This doesn't produce the same result as the non-native array. Either it should or we should runtime error") show VerseVM writing through a reference taken before `e`.
+- **openverse now:** the tests' (`e`, then the old value read); `:12` still differs.
 
 ## Looked like disagreements, but are not
 
