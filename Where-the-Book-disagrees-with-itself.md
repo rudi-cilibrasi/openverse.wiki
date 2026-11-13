@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #604. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #605. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -140,6 +140,12 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose** (ch. 12, line 14): `<private>` is "Local to class/struct".
 - **Tests and other prose:** `Versions/v1/v1-PublicStructFields.versetest:5` refuses it, error 3594; ch. 9 (line 29) says "All struct fields are public".
 - **openverse today (PR #604):** follows the tests. Only `<public>` may be written on a struct's field.
+
+### The result type of `=`
+
+- **Prose** (ch. 11, `11_types.md:944`): "The signatures require that both operands be subtypes of comparable and the return type is the least upper bound of their types."
+- **Tests:** `Tests/Comparable.versetest` 3–5 and 7–8 accept `Equal(X:t, Y:comparable where t:subtype(comparable))<decides>:t = X = Y`, which needs the result to be the left operand at its own type.
+- **openverse today (PR #605):** follows the tests. See also "`X = Y`'s value" above.
 
 ## Looked like disagreements, but are not
 
