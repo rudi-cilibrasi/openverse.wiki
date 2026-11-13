@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #605. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #606. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -146,6 +146,12 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose** (ch. 11, `11_types.md:944`): "The signatures require that both operands be subtypes of comparable and the return type is the least upper bound of their types."
 - **Tests:** `Tests/Comparable.versetest` 3–5 and 7–8 accept `Equal(X:t, Y:comparable where t:subtype(comparable))<decides>:t = X = Y`, which needs the result to be the left operand at its own type.
 - **openverse today (PR #605):** follows the tests. See also "`X = Y`'s value" above.
+
+### `break` inside an expression
+
+- **Prose** (ch. 7, `07_control.md:529–530`): "The `break` statement must appear in a code block, not as part of a complex expression."
+- **Tests:** `Tests/SemicolonsVsCommas.versetest:97`: `assert{loop{1, @ignore_unreachable break}}` puts a `break` inside a tuple and expects it to run.
+- **openverse today (PR #606):** a `,` in a block makes a tuple, as the tests have it; this case needs attributes to be parsed first.
 
 ## Looked like disagreements, but are not
 
