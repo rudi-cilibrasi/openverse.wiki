@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #621. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #624. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -291,6 +291,19 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose** (ch. 6, `06_functions.md:1495`): "`c(t:type) := class{var X:t}  # Mutable field makes c invariant in t`".
 - **Tests:** `Tests/ParametricTypes.versetest:163`: "# TODO: classes containing pointer members aren't allowed."
 - **openverse today (PR #619):** follows ch. 6: the class is allowed and is invariant in `t` (the test is a comment, not a case).
+
+### Awaiting a cancelled task
+
+- **Prose** (ch. 14, `14_concurrency.md:927–929`): "it propagates cancellation: if the awaited task was canceled, `Await()` passes that cancellation on to the caller".
+- **API reference** (`task.Await`): "a cancelled task never resumes its awaiters, so the call does not fail, does not error, and simply stays suspended for ever"; (`task.Cancel`): "If this task has a caller or calls to Await(), they will not be notified (or canceled) and will appear to take forever."
+- **Tests:** decide neither (`Tests/SpawnAndTask.versetest:342–355`). `Cancel` is labelled an unreleased feature in ch. 14 (`:873–876`).
+- **openverse today (PR #624):** follows the API reference: the awaiters stay suspended. Before, it cancelled them, as the prose has it.
+
+### A function without `<decides>` where a `<decides>` function type is expected
+
+- **Prose** (ch. 13, `13_effects.md:571`, the table at `:711`; ch. 6, `06_functions.md:833–835`): "Functions without `<decides>` are subtypes of functions with `<decides>`".
+- **Tests:** `Tests/FunctionTypes.versetest:186–191`: "# Test that there's no subtyping relationship between functions with different async/failing effects", then a semantic error (3509) on `f24(f19)`.
+- **openverse today:** follows the prose and accepts it. The one test cannot tell which effect it is refused for (`f19` is unannotated, which other tests make `no_rollback`).
 
 ## Looked like disagreements, but are not
 
