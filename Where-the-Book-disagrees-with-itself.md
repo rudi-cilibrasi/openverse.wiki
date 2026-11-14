@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #618. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #619. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -285,6 +285,12 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose or first test:** `Tests/ParametricFunctions.versetest:348` refuses `F(G(:t):void where t:type):void = {}` (3503).
 - **Tests:** `Tests/Bugs/FORT-592189-MaybeCoerceToTypeCrash.versetest:44` (`verse_vm_only`) accepts `MakeClosure<public>(Callback: tuple(payload, context)->void, Context: context where payload: type, context: type):(payload->void)`; its Blueprint-VM twin at `:4` is an IR error (3502).
 - **openverse today (PR #618):** accepts it (two tests disagree; a VM split).
+
+### A `var` field of a parametric class
+
+- **Prose** (ch. 6, `06_functions.md:1495`): "`c(t:type) := class{var X:t}  # Mutable field makes c invariant in t`".
+- **Tests:** `Tests/ParametricTypes.versetest:163`: "# TODO: classes containing pointer members aren't allowed."
+- **openverse today (PR #619):** follows ch. 6: the class is allowed and is invariant in `t` (the test is a comment, not a case).
 
 ## Looked like disagreements, but are not
 
