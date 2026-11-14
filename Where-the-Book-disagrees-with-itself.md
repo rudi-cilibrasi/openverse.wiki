@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #607. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #612. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -183,6 +183,17 @@ These ten were found when every documented reading of openverse was checked agai
 - **API reference:** `Err<public><native>(Message:string)<computes><predicts>:false`, a required message.
 - **Tests:** write both `Err()` (133 times) and `Err("…")`.
 - **openverse:** `Err` takes nothing, or one string.
+
+### `concrete_subtype` of a type that is not a class
+
+- **Prose** (ch. 11, `11_types.md:1409–1413`): "Unlike `concrete_subtype` and `castable_subtype`, which are specialized for classes and interfaces, `subtype(T)` works with **any type**".
+- **Tests:** `Tests/MetatypeConcreteSubtype.versetest` 25–28: "# comparable can be concrete … `ConcType:concrete_subtype(comparable)`"; and `:14`, `ConcType:concrete_subtype(any)`.
+- **openverse today (PR #612):** follows the tests.
+
+### A type parameter passed on as a type argument
+
+- **Tests, split by VM:** `Tests/TypeParam.versetest` 41–46, `bp_vm_only`, expects a link error for `Bar(t:type):void = {}; Foo(:t where t:type):void = Bar(t)`; lines 47–52, `verse_vm_only`, assert the same program valid.
+- **openverse today (PR #612):** refuses it, as the Blueprint VM's test has it.
 
 ## Looked like disagreements, but are not
 
