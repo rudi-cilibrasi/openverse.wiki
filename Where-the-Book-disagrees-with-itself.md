@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #615. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #617. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -23,7 +23,7 @@ openverse's rule is to follow the Book of Verse. This page lists the places foun
 
 - **Prose** (ch. 10, `10_*.md:2113`): for a `<concrete>` class, "Re-declaring the member with `<override>` does not satisfy the requirement — it still needs an initializer."
 - **Tests:** `Attributes/concrete.versetest:110–114` accept a *subclass* of a concrete class that re-declares an inherited, defaulted field as `value1<override>:int` with no value. The test carries its authors' own comment: "is this actually valid?"
-- **openverse today:** accepts it, as the test does.
+- **openverse today (PR #617):** accepts it, as the test does (before #617 it refused every `<override>` with no value). Such a re-declaration drops the inherited default, so the class must then be given the field (`Attributes/override.versetest:37–47`), which the prose does not mention.
 
 ### 4. `(local:)` for a local named like a member
 
@@ -255,6 +255,18 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose:** ch. 7, `07_control.md:532`: "A loop must contain at least one non-break statement".
 - **Tests:** `Tests/Break.versetest:4`: `assert_valid { f():void={ loop {break } } }`.
 - **openverse today (PR #615):** follows the tests: accepted.
+
+### The second argument of `GetCastableFinalSuperClassFromType`
+
+- **API reference** (`CastableFinalSuperClass`): `GetCastableFinalSuperClassFromType<epic_internal><native>(base_type:type, sub_type:subtype(base_type))<reads><decides>:castable_subtype(base_type)`.
+- **Tests:** `Tests/GetCastableFinalSuperClass.versetest:109` (`not GetCastableFinalSuperClassFromType[a_class, base_type]`), 303–304 (`[base_type, int]`, `[base_type, any]`), 330–331: types that are not subtypes of the first argument compile, and the call fails at run time.
+- **openverse today (PR #617):** follows the tests: the second argument may be any type.
+
+### Method overrides at signatures that need a conversion
+
+- **Prose** (ch. 10, `10_classes_interfaces.md:3174–3175`): "fields can only be overridden with subtypes, and method signatures must match exactly."
+- **Tests:** `Tests/CoercedOverrides.versetest:86–113` override `Method(X:int, Y:int)<decides>` with `Method(X:[]int)<decides>`, then with `Method(X:any):int`; `Bugs/FORT-642876-CollidingCoercedOverrideNames.versetest` likewise.
+- **openverse today:** refuses them (13 cases; needs an adapter per override).
 
 ## Looked like disagreements, but are not
 
