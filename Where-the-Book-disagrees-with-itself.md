@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #619. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #621. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -56,6 +56,12 @@ The Book's tests tag some cases `bp_vm_only` (the Blueprint VM) or `verse_vm_onl
 
 - **Tests:** 26 cases, all `verse_vm_only`, expect unbounded integers (`Operators/BinaryAddInt`, `BinarySubInt`, `BinaryMulInt`, `BinaryDivInt`, `Negate`, `Intrinsics/Abs`, `WhereConstrainedInts`). The Blueprint VM's integers are 64-bit, with a runtime error on overflow.
 - **openverse today:** 64-bit with a runtime error on overflow, the Blueprint VM's behaviour. The same split decides most of the 62 VerseVM-only bitwise-function cases.
+
+### `spawn` in a `<decides>` function
+
+- **Blueprint VM** (`Tests/SoftwareTransactionalMemory.versetest:503–508`, `bp_vm_only`): "STM doesn't support spawn, don't allow in decides"; `DoSpawn()<transacts><decides>:void = spawn{ DoSomething() }` is refused (3512).
+- **VerseVM** (`Tests/LiveVariables.versetest:450–460`, `verse_vm_only`): a `spawn` inside an `if` whose condition then fails is expected to succeed, and the spawned task never runs.
+- **openverse today:** follows the VerseVM tests and the untagged ones (the `FORT-1088027`/`FORT-1126351` assertions spawn inside failure contexts): accepted; a failing context undoes the task's start.
 
 ## Documented as a limitation or a known bug
 
@@ -280,12 +286,6 @@ These ten were found when every documented reading of openverse was checked agai
 - **Tests:** `Tests/LocalizationJoin.versetest:17`: `MakeDebugString<localizes>(Name:string, Message:message) : message`.
 - **openverse today (PR #618):** follows the tests: a `message` parameter is accepted.
 
-### A type parameter named only by a function type's parameter
-
-- **Prose or first test:** `Tests/ParametricFunctions.versetest:348` refuses `F(G(:t):void where t:type):void = {}` (3503).
-- **Tests:** `Tests/Bugs/FORT-592189-MaybeCoerceToTypeCrash.versetest:44` (`verse_vm_only`) accepts `MakeClosure<public>(Callback: tuple(payload, context)->void, Context: context where payload: type, context: type):(payload->void)`; its Blueprint-VM twin at `:4` is an IR error (3502).
-- **openverse today (PR #618):** accepts it (two tests disagree; a VM split).
-
 ### A `var` field of a parametric class
 
 - **Prose** (ch. 6, `06_functions.md:1495`): "`c(t:type) := class{var X:t}  # Mutable field makes c invariant in t`".
@@ -297,3 +297,7 @@ These ten were found when every documented reading of openverse was checked agai
 - **Comments inside strings.** A test file is named `Versions/v2/v2-CommentsAreIncludedInStringContents.versetest`, but its assertion, like `Literals/String.versetest:234` and the prose (ch. 1, `01_*.md:250`: "The compiler removes comments from strings"), says comments are removed. openverse removes them (PR #595).
 - **The left operand of `or` must be able to fail** (`Operators/LogicalOr.versetest:143`, error 3513), while the Book's own tests write `(set Map[I] = I) or Err()` (`RollbackTortureTest.versetest:18`). In Verse a `set` of a map element is a failable expression, so the two agree. openverse's `set M[k] = v` never fails, which is why the rule could not be adopted there as it stands; that is a difference in openverse, not in the Book.
 - **`true` as a type name.** The prose (ch. 2) says "the types `void`, `true` and `tuple()` all describe" the empty value, and `Bugs/FORT-582630-BranchResult.versetest:6` refuses `Result:true = branch: …`. The Book is consistent: a `branch:` does not give that value. openverse has no `true` type yet because its `branch:` gives `void`, so adding the name alone would accept the program the test refuses.
+
+### A type parameter named only by a function type's parameter (not a disagreement)
+
+`Tests/ParametricFunctions.versetest:348` refuses `F(G(:t):void where t:type):void = {}` (3503), while `Tests/Bugs/FORT-592189-MaybeCoerceToTypeCrash.versetest:44` accepts `MakeClosure<public>(Callback: tuple(payload, context)->void, Context: context where payload: type, context: type):(payload->void)`. One rule covers both: a type parameter must occur where values go in, in a parameter's type, or in the result inside a function type's parameter. `MakeClosure` names `payload` in its result's function-type parameter, so it is valid; the first function names `t` only inside a parameter's function type, where values come out. The Blueprint-VM twin of the second (`:4`) fails with a different error (IR 3502), not this rule. openverse follows the rule (PR #621).
