@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #614. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #615. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -213,6 +213,48 @@ These ten were found when every documented reading of openverse was checked agai
 - **API reference** (`session`): "Unlike `player` it is not `<persistent>`, so values stored against it need not be persistable".
 - **Tests:** only a `<persistent>` key is tested (`weak_map.versetest:20`).
 - **openverse today (PR #614):** follows the API reference: required only for a `<persistent>` key.
+
+### A loop inside a `<decides>` function
+
+- **Prose:** ch. 8, `08_failure.md:122`: "Functions marked with `<decides>` create a failure context for their entire body".
+- **Tests:** `Tests/Bugs/SOL-4199-BreakFromIf.versetest:79`: "`decides` is not allowed in `loop`."
+- **openverse today (PR #615):** follows the tests: a loop's body is no failure context.
+
+### Maps as map keys
+
+- **Prose:** ch. 3, `03_containers.md:1025`: "Maps can be used as keys of other maps if all values and keys from it are comparable."
+- **Tests:** the same chapter, line 760: "Arrays and maps are both comparable … yet neither may serve as a map key"; `Tests/Map.versetest:223–224` refuse it.
+- **openverse today (PR #615):** follows the tests: no array or map in a map's key (a `string` may be one).
+
+### `var` in a `for` clause
+
+- **Prose:** ch. 7, `07_control.md:842–843`: "Cannot define mutable variables: Using `var` to declare variables in the for clause is not allowed".
+- **Tests:** `Tests/FlowControl/for.versetest:236` asserts `for(X:=1 .. 2, var Temp:rational = 10/X)` valid.
+- **openverse today (PR #615):** follows the tests: accepted.
+
+### The default effects of a function
+
+- **Prose:** ch. 13, `13_effects.md:302`: "The `<transacts>` is the default for functions."
+- **Tests:** `Tests/Effects.versetest:490` refuses `F():void={}; G()<transacts>:void=F()` with 3512, so an unannotated function has more than `<transacts>` (`no_rollback`).
+- **openverse today (PR #615):** follows the prose; four cases stay accepted that the tests refuse.
+
+### `(super:)` on another method
+
+- **Prose:** ch. 10, `10_classes_interfaces.md:379`: "it invokes the superclass's implementation of a method on the object you are already in".
+- **Tests:** `Tests/Super.versetest:192`, "super on another method", refused with 3612.
+- **openverse today (PR #615):** accepts it (27 of openverse's tests use it); the owner's to decide.
+
+### `spawn` "anywhere"
+
+- **Prose:** ch. 14, `14_concurrency.md:737`: "spawn works in immediate functions, class constructors, module initialization—anywhere you can write code".
+- **Tests:** `Tests/Effects.versetest:558` and `:573` refuse it in a `<computes>` function.
+- **openverse today (PR #615):** accepts it; the owner's to decide.
+
+### A loop holding only `break`
+
+- **Prose:** ch. 7, `07_control.md:532`: "A loop must contain at least one non-break statement".
+- **Tests:** `Tests/Break.versetest:4`: `assert_valid { f():void={ loop {break } } }`.
+- **openverse today (PR #615):** follows the tests: accepted.
 
 ## Looked like disagreements, but are not
 
