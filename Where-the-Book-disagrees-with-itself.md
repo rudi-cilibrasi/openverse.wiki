@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #617. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #618. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -267,6 +267,24 @@ These ten were found when every documented reading of openverse was checked agai
 - **Prose** (ch. 10, `10_classes_interfaces.md:3174–3175`): "fields can only be overridden with subtypes, and method signatures must match exactly."
 - **Tests:** `Tests/CoercedOverrides.versetest:86–113` override `Method(X:int, Y:int)<decides>` with `Method(X:[]int)<decides>`, then with `Method(X:any):int`; `Bugs/FORT-642876-CollidingCoercedOverrideNames.versetest` likewise.
 - **openverse today:** refuses them (13 cases; needs an adapter per override).
+
+### An untyped empty array
+
+- **Prose or first test:** ch. 3, `03_containers.md:273`: "Without a type annotation, the compiler cannot determine what type of array you want, so you must either provide the type explicitly or include at least one element that establishes the type."
+- **Tests:** ch. 1, `01_expressions.md:1274` has `Empty := array{}` as a tested example, and `Tests/Array.versetest:90` asserts `A1:=array{}; A2:=A1+array{1}; A2=array{1}`.
+- **openverse today (PR #618):** follows the tests: an untyped `array{}` or `map{}` has the type of the empty value and joins with what it meets.
+
+### The parameters of a localized message
+
+- **Prose or first test:** ch. 12, `12_access.md:917–920`: "Three parameter types are supported: `string`, `int`, `float`".
+- **Tests:** `Tests/LocalizationJoin.versetest:17`: `MakeDebugString<localizes>(Name:string, Message:message) : message`.
+- **openverse today (PR #618):** follows the tests: a `message` parameter is accepted.
+
+### A type parameter named only by a function type's parameter
+
+- **Prose or first test:** `Tests/ParametricFunctions.versetest:348` refuses `F(G(:t):void where t:type):void = {}` (3503).
+- **Tests:** `Tests/Bugs/FORT-592189-MaybeCoerceToTypeCrash.versetest:44` (`verse_vm_only`) accepts `MakeClosure<public>(Callback: tuple(payload, context)->void, Context: context where payload: type, context: type):(payload->void)`; its Blueprint-VM twin at `:4` is an IR error (3502).
+- **openverse today (PR #618):** accepts it (two tests disagree; a VM split).
 
 ## Looked like disagreements, but are not
 
