@@ -2,7 +2,7 @@
 
 openverse's rule is to follow the Book of Verse. This page lists the places found so far where the pinned Book (revision `beaa719b`) does not give one answer: its prose against its own tests, its tests against each other, or its tests split by virtual machine. Each entry says what openverse does today.
 
-*Last updated 2026-11-13, against openverse main with PR #612. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
+*Last updated 2026-11-13, against openverse main with PR #614. Line numbers are in the Book's repository, `docs/` for prose and `Tests/` for tests.*
 
 ## Prose against tests
 
@@ -194,6 +194,25 @@ These ten were found when every documented reading of openverse was checked agai
 
 - **Tests, split by VM:** `Tests/TypeParam.versetest` 41–46, `bp_vm_only`, expects a link error for `Bar(t:type):void = {}; Foo(:t where t:type):void = Bar(t)`; lines 47–52, `verse_vm_only`, assert the same program valid.
 - **openverse today (PR #612):** refuses it, as the Blueprint VM's test has it.
+
+### The key of a module-scoped `weak_map`
+
+- **Prose** (ch. 18, `18_evolution.md:251`): "keyed by a session or a player … the compiler asks for a \"`session` or `player` key type\"".
+- **Tests:** `Tests/weak_map.versetest` 6, 624, 639, 667–669, and ch. 3 (`03_containers.md:1180`): any class carrying `<module_scoped_var_weak_map_key>`.
+- **openverse today (PR #614):** follows the tests.
+
+### Module-scoped weak maps in the Book's own examples
+
+- **Prose:** `16_modules.md:620–632` and `09_structs_enums.md:95–107` show `var … weak_map(session/player, …)` at module scope, with `session := class<unique>{}` and `player := class<concrete><unique>{}` in their hidden preludes: key classes without the specifier.
+- **Tests:** `Tests/weak_map.versetest:26` refuses such a key at module scope (3502).
+- **openverse today (PR #614):** follows the test: refused at module scope, accepted as a local.
+
+### Must a module-scoped weak map's value be persistable?
+
+- **Prose** (ch. 3, `03_containers.md:1202`): "The value type must be persistable".
+- **API reference** (`session`): "Unlike `player` it is not `<persistent>`, so values stored against it need not be persistable".
+- **Tests:** only a `<persistent>` key is tested (`weak_map.versetest:20`).
+- **openverse today (PR #614):** follows the API reference: required only for a `<persistent>` key.
 
 ## Looked like disagreements, but are not
 
