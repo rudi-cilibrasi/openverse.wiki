@@ -4,6 +4,8 @@
 
 *Compared on 2026-11-25: Timbda `594e05b` against openverse main `4fcf0e0e`.*
 
+Reported to Timbda as [paul-snively/timbda#1](https://github.com/paul-snively/timbda/issues/1).
+
 ## Result
 
 The two projects agree on every value both of them define, with one exception.
