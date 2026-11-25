@@ -4,3 +4,4 @@ Welcome to the openverse wiki!
 
 - [`<concrete>` classes and their subclasses: the Book's prose versus its tests](Concrete-classes-and-their-subclasses)
 - [Where the Book of Verse disagrees with itself](Where-the-Book-disagrees-with-itself)
+- [Timbda-0 compared with openverse: one incoherence (choice order), otherwise coherent](Timbda-0-compared-with-openverse)
