@@ -2,7 +2,7 @@
 
 [Timbda-0](https://github.com/paul-snively/timbda) is Paul Snively's verified compiler for Core Verse: a Rocq kernel of the rewrite rules in the Verse team's 2026 "Supporting Figures" paper, with an MLIR dialect generated from the same rule table. This page records where its semantics and openverse's give the same answer and where they do not.
 
-*Compared on 2026-11-25: Timbda `594e05b` against openverse main `4fcf0e0e`. Corrected on 2026-11-26: ranges moved from the agreements to section 2.*
+*Compared on 2026-11-25: Timbda `594e05b` against openverse main `4fcf0e0e`. Corrected on 2026-11-26: ranges moved from the agreements to section 2, and the prototype's division results added to sections 3 and 4.*
 
 Reported to Timbda as [paul-snively/timbda#1](https://github.com/paul-snively/timbda/issues/1).
 
@@ -12,7 +12,7 @@ The two projects agree on every value both of them define, with two exceptions.
 
 - **One incoherence: choice.** Timbda proves choice commutative and idempotent. In openverse, and in the Verse Calculus, the order of a choice's values and their repetitions are observable.
 - **A range is a tuple in Timbda and a choice everywhere else.** Timbda's `dotdot[1,3]` is the single value `⟨1,2,3⟩`. In the paper, in the Verse team's Haskell prototype and in openverse, `1..3` is the three values 1, 2 and 3 in turn.
-- **One open question on Timbda's side that Epic's VM answers the other way.** Timbda makes division by zero *stuck*. On Epic's Verse VM it *fails*, which a program can observe.
+- **Division by zero is stuck in Timbda and a failure on Epic's VM.** The Verse team's prototype agrees with Timbda and Epic's VM with openverse, so this is a difference between the research language and the shipping one. A program can observe it.
 - **Two things to keep apart, though nothing conflicts today.** Verse has three integer roundings where Timbda's notes discuss two, and Timbda's lowering proof covers 64-bit results only while Verse ints are exact beyond that.
 - **Most of each project has no counterpart in the other.** Timbda has logic variables and no effects yet; openverse has effects, rollback, classes and concurrency, and no logic variables.
 
@@ -105,7 +105,7 @@ What does agree is the set of integers: inclusive at both ends, and empty when t
 
 **Status.** A second real difference between Timbda and its own sources. Reported on [the issue](https://github.com/paul-snively/timbda/issues/1#issuecomment-7183955260). openverse's behaviour stays.
 
-## 3. Division by zero: stuck in Timbda, failure on Epic's VM
+## 3. Division by zero: stuck in Timbda and the prototype, failure on Epic's VM
 
 **Timbda.** `prim_total` makes `div` by zero `PStuck` (`prim_div_zero_is_stuck`, `wtn_div0_after_seq_drop`). Its rule file records this as open question DEV-5, half 2, and states why it matters: failure can be caught and a stuck term cannot, so "this choice is about the observable semantics of `1/0`".
 
@@ -120,9 +120,21 @@ Main():void =
 
 The program continues after both. Under Timbda's reading it would go wrong at the first line.
 
-**Caveat.** Epic's surface `/` on two ints gives a rational, and nothing shows that it is the calculus's `div` primitive. What the records settle is the surface behaviour that a Verse programmer sees.
+**The Verse team's prototype** (`augustss/verse-semantics` at `d0eababf`) agrees with Timbda. I ran these on it; `wrong` is its word for stuck:
 
-**Status.** Timbda's question is open by its own account; the evidence from Epic's VM is on the side of failure.
+| Program | Result |
+| --- | --- |
+| `1/0` | wrong |
+| `if(1/0){1}else{2}` | wrong, not 2 |
+| `one{(1/0)\|5}` | wrong, not 5 |
+| `all{(1/0)\|5}` | wrong, not `⟨5⟩` |
+| `one{5\|(1/0)}` | 5: the stuck alternative is never reached |
+
+Its own tests say the same. `Arith5` in `tests/tests.versetest` expects `1/0` to be `wrong`. In `tests/verify.versetest` the verifier accepts `f(x:int)<closed><succeeds> := x/2` (`T53`) and rejects the same function with `x/0` (`T54`). In the prototype a nonzero divisor is something the verifier must prove, so a program that divides by zero is rejected before it runs, and is stuck if it runs anyway.
+
+The prototype's `/` is also a different operator from Epic's: `32/4` is the integer 8 there (`Arith4`), where Epic's `/` on two ints gives a rational.
+
+**Status.** Timbda follows the paper's language as the prototype implements it, and openverse follows Epic's VM. Neither is wrong about its own source. The two languages differ: the research language makes a zero divisor a verifier obligation, and the shipping language makes it a failure that `if` and `or` can catch. A front end from shipping Verse onto Timbda's `div` would have to supply the failure itself.
 
 ## 4. Three roundings, where Timbda's notes weigh two
 
@@ -138,6 +150,8 @@ Timbda's `div` floors, and its M2 corpus marks the sign combinations where floor
 | -6, -4 | 1 | 1 | 2 | 1 |
 
 Timbda's `div` is Verse's `Floor(X / Y)` exactly, so there is no conflict. It is not `Quotient`: they differ whenever the divisor is negative and the division is inexact. A front end that lowered `Quotient` to Timbda's `div` would be wrong on those inputs.
+
+The prototype's `/` floors as Timbda's `div` does: on it `7/(0-2)` is -4, `(0-7)/(0-2)` is 3 and `(0-6)/(0-4)` is 1, and the Euclidean answers -3, 4 and 2 are refused. So Timbda's rounding matches its oracle on every sign combination in the table.
 
 ## 5. The 64-bit window
 
