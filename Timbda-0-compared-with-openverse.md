@@ -2,15 +2,16 @@
 
 [Timbda-0](https://github.com/paul-snively/timbda) is Paul Snively's verified compiler for Core Verse: a Rocq kernel of the rewrite rules in the Verse team's 2026 "Supporting Figures" paper, with an MLIR dialect generated from the same rule table. This page records where its semantics and openverse's give the same answer and where they do not.
 
-*Compared on 2026-11-25: Timbda `594e05b` against openverse main `4fcf0e0e`.*
+*Compared on 2026-11-25: Timbda `594e05b` against openverse main `4fcf0e0e`. Corrected on 2026-11-26: ranges moved from the agreements to section 2.*
 
 Reported to Timbda as [paul-snively/timbda#1](https://github.com/paul-snively/timbda/issues/1).
 
 ## Result
 
-The two projects agree on every value both of them define, with one exception.
+The two projects agree on every value both of them define, with two exceptions.
 
 - **One incoherence: choice.** Timbda proves choice commutative and idempotent. In openverse, and in the Verse Calculus, the order of a choice's values and their repetitions are observable.
+- **A range is a tuple in Timbda and a choice everywhere else.** Timbda's `dotdot[1,3]` is the single value `⟨1,2,3⟩`. In the paper, in the Verse team's Haskell prototype and in openverse, `1..3` is the three values 1, 2 and 3 in turn.
 - **One open question on Timbda's side that Epic's VM answers the other way.** Timbda makes division by zero *stuck*. On Epic's Verse VM it *fails*, which a program can observe.
 - **Two things to keep apart, though nothing conflicts today.** Verse has three integer roundings where Timbda's notes discuss two, and Timbda's lowering proof covers 64-bit results only while Verse ints are exact beyond that.
 - **Most of each project has no counterpart in the other.** Timbda has logic variables and no effects yet; openverse has effects, rollback, classes and concurrency, and no logic variables.
@@ -36,7 +37,6 @@ Where Epic's UEFN 43.12 has answered a probe for the same point, the probe is na
 | `eqtup1_two_elements`, `eqtup2_length_mismatch` | elementwise; a different length fails | `(1, 2) = (1, 2)`, `array{1, 2} = array{1, 2, 3}` | succeeds; fails | `arr-equality`, `tup-index-equality` |
 | `betat_two_candidates`, `betat0_empty_tuple` | indexing selects the element; an empty tuple fails | `A[0]`, `A[1]`, `A[2]`, `E[0]` | 1, 2, fails, fails | `arr-index` |
 | `prim_cons_tuple`, `prim_arrlen` | prepends; length 3 | `array{0} + A`, `B.Length` | same | `arr-concat` |
-| `prim_dotdot_range`, `_single_element`, `_descending_empty`, `dotdot_zero_start`, `dotdot_negative_span` | inclusive at both ends; empty when the bounds are reversed | `for (I := 1..3) { I }`, `2..2`, `5..2`, `0..4`, `-3..1` | `[1,2,3]`, `[2]`, `[]`, `[0,1,2,3,4]`, `[-3,-2,-1,0,1]` | `arr-for-ranges` |
 | the seven `arith_div_*` cases and `prim_div_negative_floor` | 3, -4, 3, -2, 1, 4, -4 | `Floor(7 / 2)`, `Floor(7 / -2)`, `Floor(-7 / -2)`, `Floor(-6 / 4)`, `Floor(-6 / -4)`, `Floor(-8 / -2)`, `Floor(-7 / 2)` | same | `rat-floor-ceil-signs` |
 | `norm4_revisit_partial` | the "fair" semantics is fail (the one-pass evaluator stops early, as its note says) | `(6 = 2 + 3) = 6` | fails | |
 | `stuck_lam_vs_lam` | stuck: no rule compares two functions | `F = F` | refused at compile time: functions are not comparable | |
@@ -73,7 +73,39 @@ Timbda's audit already marks this corner as unfinished: `RewIterChoice` and `Rew
 
 **Status.** A real incoherence, between Timbda's T2 and the Verse Calculus, and visible against openverse. openverse's behaviour is the calculus's and stays.
 
-## 2. Division by zero: stuck in Timbda, failure on Epic's VM
+## 2. A range is a choice, and Timbda makes it a tuple
+
+An earlier version of this page listed Timbda's five range cases as agreements. That was wrong. I had rewritten them as `for (I := 1..3) { I }`, and a `for` collects the values of a range into an array, which hides the difference.
+
+**Timbda.** `dotdot[1,3]` is one value, the tuple `⟨1,2,3⟩` (`coq/Syntax.v`, `prim_total`; corpus cases `prim_dotdot_range`, `_single_element`, `_descending_empty`, `dotdot_zero_start`, `dotdot_negative_span`). Its determinacy check accepts a range as having a single candidate.
+
+**The paper.** Fig. 10 line 459 has choice bars: `dotdot[ki1, ki2] ⟶ ki1 | (ki1+1) | ··· | ki2`. Timbda's transcription in `docs/VERSE-RULES.md` dropped them.
+
+**The Verse team's prototype** ([`augustss/verse-semantics`](https://github.com/augustss/verse-semantics) at `d0eababf`, the commit Timbda pins as its oracle) follows the paper. I built it and ran these:
+
+| Program | Result |
+| --- | --- |
+| `all{1..3}` | `⟨1,2,3⟩`, equal to `all{1\|2\|3}` and not to `⟨⟨1,2,3⟩⟩` |
+| `one{1..3}` | 1, not `⟨1,2,3⟩` |
+| `x:=(1..3); x = array{1,2,3}` | fails |
+| `all{x:=1..3; x*2}` | `⟨2,4,6⟩` |
+| `all{3..1}` | `⟨⟩` |
+
+**openverse** allows a range only as a `for` generator, where it ranges over the integers one at a time, as the paper's choice does:
+
+```verse
+for (I := 1..3) { I }    # 1, 2, 3
+for (I := 2..2) { I }    # 2
+for (I := 5..2) { I }    # empty
+```
+
+A range is not a value in openverse, so there is no tuple reading to compare.
+
+What does agree is the set of integers: inclusive at both ends, and empty when the bounds are reversed. Epic's 43.12 confirms that for `for` (probe `arr-for-ranges`).
+
+**Status.** A second real difference between Timbda and its own sources. Reported on [the issue](https://github.com/paul-snively/timbda/issues/1#issuecomment-7183955260). openverse's behaviour stays.
+
+## 3. Division by zero: stuck in Timbda, failure on Epic's VM
 
 **Timbda.** `prim_total` makes `div` by zero `PStuck` (`prim_div_zero_is_stuck`, `wtn_div0_after_seq_drop`). Its rule file records this as open question DEV-5, half 2, and states why it matters: failure can be caught and a stuck term cannot, so "this choice is about the observable semantics of `1/0`".
 
@@ -92,7 +124,7 @@ The program continues after both. Under Timbda's reading it would go wrong at th
 
 **Status.** Timbda's question is open by its own account; the evidence from Epic's VM is on the side of failure.
 
-## 3. Three roundings, where Timbda's notes weigh two
+## 4. Three roundings, where Timbda's notes weigh two
 
 Timbda's `div` floors, and its M2 corpus marks the sign combinations where flooring and C's truncation differ. Verse has a third rounding. On Epic's VM, `Floor(X / Y)` floors, and `Quotient[X, Y]` is Euclidean (probe `int-quotient-mod-signs`):
 
@@ -107,7 +139,7 @@ Timbda's `div` floors, and its M2 corpus marks the sign combinations where floor
 
 Timbda's `div` is Verse's `Floor(X / Y)` exactly, so there is no conflict. It is not `Quotient`: they differ whenever the divisor is negative and the division is inexact. A front end that lowered `Quotient` to Timbda's `div` would be wrong on those inputs.
 
-## 4. The 64-bit window
+## 5. The 64-bit window
 
 Timbda's kernel computes in unbounded integers, as Verse does. Its lowering theorem (`coq/Realize.v`, `range_ok`) holds only for programs whose constants and primitive results stay inside the signed 64-bit range.
 
@@ -121,7 +153,7 @@ Main():void =
 
 There is no conflict while `range_ok` is a hypothesis of the theorem. A program outside the window is still a valid Verse program with a definite answer, so a compiled Timbda program that wrapped or stopped there would differ from Epic's VM.
 
-## 5. What does not overlap
+## 6. What does not overlap
 
 **In Timbda, not in openverse: logic variables.** Declared-only slots, promotion (`x = 7` binding `x` from either side), forward references and narrowing by applying a tuple to an unbound index are the centre of Timbda's Fig. 8 rules. openverse has no unbound variables:
 
