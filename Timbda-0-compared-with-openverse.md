@@ -22,7 +22,7 @@ No openverse bug turned up. Nothing on this page asks for a change to openverse.
 
 Timbda has no surface syntax. Its claims are the rule transcription (`docs/VERSE-RULES.md`), the kernel (`coq/Syntax.v`, `coq/Semantics.v`, `coq/Denotation.v`) and two hand-derived test corpora (`tests/corpus/m0.texpr`, `m2-det.texpr`). I rewrote each corpus case that states a value as a Verse program and ran it on openverse's Lean interpreter and C runtime, which agreed on every one.
 
-Where Epic's UEFN 43.12 has answered a probe for the same point, the probe is named. Those records are in [`docs/COMPATIBILITY.md`](https://github.com/rudi-cilibrasi/openverse/blob/main/docs/COMPATIBILITY.md). Epic's 43.12 has no choice operator `|` (it refuses it with error 3101), so for choice the reference is the Verse Calculus paper, not Epic's VM.
+Where Epic's UEFN 43.12 has answered a probe for the same point, the probe is named. Those records are in [`docs/COMPATIBILITY.md`](https://github.com/rudi-cilibrasi/openverse/blob/main/docs/COMPATIBILITY.md). Epic's 43.12 has no choice operator `|` (it refuses it with error 3101), so for choice the reference is the Verse Calculus paper, not Epic's VM. Since 2026-11-26 openverse's choice is also checked against the Verse team's own Haskell prototype, which Timbda pins as its oracle: on 3,000 random programs the two give the same values in the same order, and the one form openverse lacked, a choice in the body of a `for`, was added with the prototype's results. The record is [`docs/research/prototype-choice-conformance.md`](https://github.com/rudi-cilibrasi/openverse/blob/main/docs/research/prototype-choice-conformance.md).
 
 ## Where they agree
 
@@ -71,7 +71,7 @@ Associativity holds in both. Commutativity and idempotence do not hold in openve
 
 Timbda's audit already marks this corner as unfinished: `RewIterChoice` and `RewIterAll` are "deferred (M3)" in `docs/RULES-AUDIT.md`, and `Denotation.v` records that no statement is claimed for IterChoice. What the audit does not say is that the corner cannot be closed while T2's commutativity and idempotence stand. One of the two has to give: either choice becomes an ordered sequence of candidates, or the laws are restricted to contexts where no `all`, `for`, `if` or `one` can observe the choice.
 
-**Status.** A real incoherence, between Timbda's T2 and the Verse Calculus, and visible against openverse. openverse's behaviour is the calculus's and stays.
+**Status.** A real incoherence, between Timbda's T2 and the Verse Calculus, and visible against openverse. openverse's behaviour is the calculus's and stays. The paper's own denotation and the prototype side with it: source choice is the paper's ordered operator, and the prototype observes order and repetition ([comparison with the prototype](https://github.com/rudi-cilibrasi/openverse/blob/main/docs/research/prototype-choice-conformance.md)).
 
 ## 2. A range is a choice, and Timbda makes it a tuple
 
